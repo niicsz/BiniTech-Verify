@@ -10,15 +10,19 @@ import com.binitech.verify.domain.exception.TooManyRequestsException;
 import com.binitech.verify.domain.exception.VerificationExpiredException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -70,6 +74,19 @@ public class GlobalExceptionHandler {
   ResponseEntity<ErrorDTO> unavailable(ChannelUnavailableException exception) {
     LOGGER.warn("Canal de envio indisponível: {}", exception.getMessage());
     return error(HttpStatus.SERVICE_UNAVAILABLE, "CHANNEL_UNAVAILABLE", exception.getMessage());
+  }
+
+  @ExceptionHandler(NoResourceFoundException.class)
+  ResponseEntity<ErrorDTO> noResource(NoResourceFoundException exception) {
+    return error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Recurso não encontrado.");
+  }
+
+  @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+  ResponseEntity<ErrorDTO> methodNotAllowed(HttpRequestMethodNotSupportedException exception) {
+    Set<HttpMethod> allowed = exception.getSupportedHttpMethods();
+    return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+        .allow(allowed == null ? new HttpMethod[0] : allowed.toArray(HttpMethod[]::new))
+        .body(body("METHOD_NOT_ALLOWED", "Método não permitido para este recurso."));
   }
 
   @ExceptionHandler(Exception.class)
