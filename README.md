@@ -21,7 +21,7 @@ O teste `HexagonalArchitectureTest` compila `domain` e `application` sozinhos e 
 
 ## API
 
-Contrato completo em `src/main/resources/openapi/swagger.yaml`; com o serviço no ar, a documentação fica em `/swagger-ui.html`.
+Contrato completo em `src/main/resources/openapi/swagger.yaml`; com o serviço no ar e `SPRINGDOC_ENABLED=true`, a documentação fica em `/swagger-ui.html`. Por padrão, e em produção, ela fica desligada.
 
 Toda chamada em `/api` exige o cabeçalho `X-Verify-Service-Key`.
 
